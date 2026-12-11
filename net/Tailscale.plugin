@@ -1,0 +1,24 @@
+#!name = Tailscale 组网直连
+#!desc = 原生接入 Tailscale 虚拟局域网，自动分流 100.64.0.0/10 组网设备流量
+#!author = Ctrl+C / Ctrl+V
+#!system = ios, macos
+#!loon_version = 3.5.4(1016)
+
+[Argument]
+# 节点名称（显示在 Loon 节点列表与分流规则中的策略名）
+node_name = input, "Tailscale", tag = Loon 节点名称, desc = 显示在 Loon 节点列表中的策略名称
+
+# Tailscale 控制台显示的本机设备名
+hostname = input, "loon-iphone", tag = 设备主机名 (Hostname), desc = 在 Tailscale 控制台显示的设备名称
+
+# 开关与选项
+magic_dns = switch, true, tag = 启用 MagicDNS, desc = 开启后可直接通过设备名（如 macbook-pro）访问组网设备
+accept_routes = switch, false, tag = 接收子网路由, desc = 若需访问组网内 Subnet Router 广播的局域网段请开启
+ip_mode = select, "prefer-v4", "prefer-v6", "v4-only", "v6-only", tag = IP 协议偏好, desc = 组网直连与中继时的 IPv4 / IPv6 优先策略
+auth_key = input, "", tag = Auth Key (可选), desc = 若填写 tskey-auth-xxx 密钥可免网页登录；留空则在节点详情页点击登录
+
+[Proxy]
+{node_name} = tailscale, hostname={hostname}, magic-dns={magic_dns}, accept-routes={accept_routes}, ip-mode={ip_mode}, auth-key="{auth_key}"
+
+[Rule]
+IP-CIDR, 100.64.0.0/10, {node_name}, no-resolve
