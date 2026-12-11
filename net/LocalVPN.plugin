@@ -1,0 +1,28 @@
+#!name = SideStore LocalVPN
+#!desc = 替代 LocalDevVPN / StikDebug 本地回环，无需切换 VPN 即可完成应用签名与调试
+#!author = xmaihh
+#!system = ios
+#!loon_version = 3.2.1(1007)
+
+# ==============================================================================
+# 使用说明：
+# 1. 保存为 LocalVPN.plugin 并导入 Loon（配置 -> 插件）
+# 2. 启用插件后，必须【手动关闭再重新开启】Loon 的 VPN 开关，系统路由表才会生效
+# 3. 要求 Loon 版本 >= Build 1007（支持 include-tun 与 IP Rewrite reflect 特性）
+# ==============================================================================
+
+[General]
+# 强制让 Loon 的 TUN 虚拟网卡接管发往 10.7.0.1/32 的所有三层 IP 数据包
+# 防止该私有地址被系统底层跳过或直接丢弃，确保流量能进入 Loon 核心引擎
+include-tun = 10.7.0.1/32
+
+[IP Rewrite]
+# 核心本地反射机制（无需开启 MITM）：
+# 将发往 10.7.0.1 的 TCP/UDP 数据包在 IP 层原路反射回本机（127.0.0.1 / 本机端口）
+# 使 SideStore、StikDebug 等应用能与本机后台签名/调试服务建立本地回环通信
+10.7.0.1 = reflect
+
+[Rule]
+# 强制 10.7.0.1/32 走直连（DIRECT），并跳过 DNS 解析（no-resolve）
+# 插件规则优先级高于主配置规则，可防止该流量被机场代理规则劫持或被去广告规则集（如 10.0.0.0/8 REJECT）拦截
+IP-CIDR,10.7.0.1/32,DIRECT,no-resolve
