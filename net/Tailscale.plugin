@@ -1,6 +1,7 @@
 #!name = Tailscale 组网直连
 #!desc = 原生接入 Tailscale 虚拟局域网，自动分流 100.64.0.0/10 组网设备流量
 #!author = Ctrl+C / Ctrl+V
+#!icon = https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/tailscale.png
 #!system = ios, macos
 #!loon_version = 3.5.4(1016)
 
