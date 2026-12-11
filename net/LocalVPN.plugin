@@ -1,6 +1,6 @@
 #!name = SideStore LocalVPN
 #!desc = 替代 LocalDevVPN / StikDebug 本地回环，无需切换 VPN 即可完成应用签名与调试
-#!author = xmaihh
+#!author = Ctrl+C / Ctrl+V
 #!system = ios
 #!loon_version = 3.2.1(1007)
 
