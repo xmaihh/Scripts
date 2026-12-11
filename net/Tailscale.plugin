@@ -1,25 +1,37 @@
 #!name = Tailscale 组网直连
-#!desc = 原生接入 Tailscale 虚拟局域网，自动分流 100.64.0.0/10 组网设备流量
+#!desc = 原生接入 Tailscale 虚拟局域网，自动分流 100.64.0.0/10 组网设备流量（需先在主配置中添加节点）
 #!author = Ctrl+C / Ctrl+V
 #!icon = https://cdn.jsdelivr.net/gh/homarr-labs/dashboard-icons/png/tailscale.png
 #!system = ios, macos
 #!loon_version = 3.5.4(1016)
 
+# ==============================================================================
+# 完整配置与激活步骤（重要：Loon 插件不支持直接注入 [Proxy] 节点，请先完成第 1 步）：
+#
+# 【第 1 步：在主配置文件中添加 Tailscale 节点】
+# 打开 Loon -> 配置 -> 编辑当前配置（或本地节点），在 [Proxy] 区块下添加以下任意一行：
+#   1) 网页授权登录（推荐）：
+#      Tailscale = tailscale, hostname=not-a-spy-balloon, magic-dns=true
+#   2) 完整参数自定义版：
+#      Tailscale = tailscale, hostname=not-a-spy-balloon, magic-dns=true, accept-routes=false, ip-mode=prefer-v4
+#   3) Auth Key 免登录版：
+#      Tailscale = tailscale, hostname=not-a-spy-balloon, magic-dns=true, auth-key="tskey-auth-xxx"
+#
+# 【第 2 步：完成 Tailscale 账号授权】
+# 1. 保存主配置并开启 Loon VPN 开关
+# 2. 进入底部【节点】页面，找到刚添加的 "Tailscale" 节点并点击进入详情页
+# 3. 点击【登录】按钮（或访问任意 100.x IP 触发通知），在浏览器登录账号并点击 Connect 授权
+#
+# 【第 3 步：启用本插件实现自动分流】
+# 1. 在 Loon【配置 -> 插件】中启用本插件
+# 2. 若你在第 1 步中自定义的节点名不是 "Tailscale"，请在下方 [Argument] 中修改对应名称并保存
+# ==============================================================================
+
 [Argument]
-# 节点名称（显示在 Loon 节点列表与分流规则中的策略名）
-node_name = input, "Tailscale", tag = Loon 节点名称, desc = 显示在 Loon 节点列表中的策略名称
-
-# Tailscale 控制台显示的本机设备名
-hostname = input, "loon-iphone", tag = 设备主机名 (Hostname), desc = 在 Tailscale 控制台显示的设备名称
-
-# 开关与选项
-magic_dns = switch, true, tag = 启用 MagicDNS, desc = 开启后可直接通过设备名（如 macbook-pro）访问组网设备
-accept_routes = switch, false, tag = 接收子网路由, desc = 若需访问组网内 Subnet Router 广播的局域网段请开启
-ip_mode = select, "prefer-v4", "prefer-v6", "v4-only", "v6-only", tag = IP 协议偏好, desc = 组网直连与中继时的 IPv4 / IPv6 优先策略
-auth_key = input, "", tag = Auth Key (可选), desc = 若填写 tskey-auth-xxx 密钥可免网页登录；留空则在节点详情页点击登录
-
-[Proxy]
-{node_name} = tailscale, hostname={hostname}, magic-dns={magic_dns}, accept-routes={accept_routes}, ip-mode={ip_mode}, auth-key="{auth_key}"
+# 策略目标名称（必须与你在主配置 [Proxy] 中添加的 Tailscale 节点名称完全一致）
+node_name = input, "Tailscale", tag = 主配置节点名称, desc = 需与主配置 [Proxy] 中添加的 Tailscale 节点名一致（默认 Tailscale）
 
 [Rule]
+# 将所有发往 Tailscale 组网网段（CGNAT 保留地址段 100.64.0.0/10）的流量指向该节点
+# 插件内规则优先级高于主配置规则，可防止内网流量被机场代理或默认 FINAL 规则劫持
 IP-CIDR, 100.64.0.0/10, {node_name}, no-resolve
